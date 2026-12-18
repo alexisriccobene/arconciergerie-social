@@ -110,7 +110,7 @@ if ZK and MODE in ('publier', 'verifier'):
     for p in plan:
         if 'tiktok' not in p.get('reseaux', []): continue
         when = datetime.fromisoformat(p['date']).replace(tzinfo=ZoneInfo('Europe/Paris'))
-        if when > now or (now - when).total_seconds() > 20 * 3600: continue
+        if when > now or (now - when).total_seconds() > 20 * 3600 or not (8 <= now.hour < 19): continue  # jamais après 19 h
         d = done.setdefault(p['id'], {})
         if d.get('tiktok') or d.get('tiktok_echecs', 0) >= 2: continue
         try: d['tiktok'] = z_post(p, acc); changed = True; print('::notice::%s publié sur TikTok (public)' % p['id'])
@@ -212,7 +212,7 @@ now = datetime.now(ZoneInfo('Europe/Paris')); changed = False; errors = []
 for p in plan:
     if 'tiktok' not in p.get('reseaux', []): continue
     when = datetime.fromisoformat(p['date']).replace(tzinfo=ZoneInfo('Europe/Paris'))
-    if when > now or (now - when).total_seconds() > 20 * 3600: continue
+    if when > now or (now - when).total_seconds() > 20 * 3600 or not (8 <= now.hour < 19): continue  # jamais après 19 h
     d = done.setdefault(p['id'], {})
     if d.get('tiktok') or d.get('tiktok_echecs', 0) >= 2: continue
     try:
