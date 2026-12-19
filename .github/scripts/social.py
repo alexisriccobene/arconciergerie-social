@@ -169,9 +169,9 @@ plan = json.load(open(PLAN, encoding='utf-8'))
 done = json.load(open(DONE, encoding='utf-8')) if os.path.exists(DONE) else {}
 now = datetime.now(ZoneInfo('Europe/Paris'))
 changed, errors = False, []
-if not (8 <= now.hour < 19):
+if not (8 * 60 <= now.hour * 60 + now.minute <= 19 * 60 + 15):
     # Règle d'Alexis : aucune publication après 19 h (ni la nuit). Ce qui est en retard part le lendemain matin.
-    print('::notice::Hors plage 8 h - 19 h (Paris) : aucune publication maintenant.')
+    print('::notice::Hors plage 8 h - 19 h 15 (Paris) : aucune publication maintenant.')
     plan = []
 for p in plan:
     when = datetime.fromisoformat(p['date']).replace(tzinfo=ZoneInfo('Europe/Paris'))

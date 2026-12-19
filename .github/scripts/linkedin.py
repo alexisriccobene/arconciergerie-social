@@ -211,7 +211,7 @@ now = datetime.now(ZoneInfo('Europe/Paris')); changed = False; errors = []
 for p in plan:
     if not a_publier(p): continue
     when = datetime.fromisoformat(p['date']).replace(tzinfo=ZoneInfo('Europe/Paris'))
-    if when > now or (now - when).total_seconds() > 20 * 3600 or not (8 <= now.hour < 19): continue  # jamais après 19 h
+    if when > now or (now - when).total_seconds() > 20 * 3600 or not (8 * 60 <= now.hour * 60 + now.minute <= 19 * 60 + 15): continue  # jamais après 19 h
     d = done.setdefault(p['id'], {})
     if d.get('linkedin') or d.get('linkedin_echecs', 0) >= 2: continue
     try:
