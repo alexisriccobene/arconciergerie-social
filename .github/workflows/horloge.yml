@@ -1,0 +1,53 @@
+name: Horloge des publications
+# Lance les robots de publication à l'heure exacte (toutes les :00 et :30, de 8 h à 19 h, heure de Paris).
+# GitHub retarde souvent les tâches programmées de plusieurs heures : cette horloge tourne pendant la journée
+# et se relance elle-même toutes les 5 h environ, puis s'arrête le soir. Elle redémarre le matin.
+on:
+  schedule:
+    - cron: '7 5 * * *'
+    - cron: '37 5 * * *'
+    - cron: '7 6 * * *'
+    - cron: '37 6 * * *'
+    - cron: '7 7 * * *'
+    - cron: '37 7 * * *'
+    - cron: '7 9 * * *'
+    - cron: '7 11 * * *'
+    - cron: '7 13 * * *'
+    - cron: '7 15 * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: horloge
+  cancel-in-progress: false
+jobs:
+  horloge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Déclencher les publications à l'heure
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, time
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          tz = ZoneInfo('Europe/Paris'); debut = time.time(); faits = set()
+          def lancer(wf):
+              r = subprocess.run(['gh', 'workflow', 'run', wf, '-R', os.environ['REPO'], '--ref', 'main'], capture_output=True, text=True)
+              print(datetime.now(tz).strftime('%H:%M:%S'), wf, 'ok' if r.returncode == 0 else r.stderr.strip())
+          while True:
+              n = datetime.now(tz); m = n.hour * 60 + n.minute
+              if m > 19 * 60 + 5:
+                  print('Fin de journée : arrêt.'); break
+              if time.time() - debut > 5 * 3600 + 20 * 60:
+                  lancer('horloge.yml'); print('Relance de l\'horloge.'); break
+              cle = n.strftime('%Y-%m-%d %H:%M')
+              if m >= 8 * 60 and n.minute in (0, 30) and cle not in faits:
+                  faits.add(cle)
+                  for wf in ('social.yml', 'tiktok.yml', 'linkedin.yml'): lancer(wf)
+              time.sleep(20)
+          PY
